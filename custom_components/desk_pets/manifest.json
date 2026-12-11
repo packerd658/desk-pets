@@ -1,0 +1,13 @@
+{
+  "domain": "desk_pets",
+  "name": "Desk Pets",
+  "codeowners": ["@packerd658"],
+  "config_flow": true,
+  "dependencies": ["conversation", "frontend", "http"],
+  "documentation": "https://github.com/packerd658/desk-pets",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/packerd658/desk-pets/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

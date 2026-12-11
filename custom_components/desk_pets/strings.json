@@ -1,0 +1,39 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Desk Pets",
+        "description": "Pick the AI conversation agent the pets talk through (for example your Ollama agent), and which pet starts active.",
+        "data": { "base_agent": "AI agent", "default_pet": "Starting pet" }
+      }
+    },
+    "error": {
+      "agent_required": "Pick an AI conversation agent.",
+      "agent_loop": "Pick your AI agent, not the Desk Pet agent itself."
+    },
+    "abort": { "single_instance_allowed": "Desk Pets is already set up." }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Desk Pets options",
+        "data": {
+          "base_agent": "AI agent",
+          "shared_rules": "Rules every pet follows",
+          "custom_name": "Custom pet name",
+          "custom_prompt": "Custom pet personality (leave empty for none)",
+          "custom_face": "Custom pet face",
+          "custom_color": "Custom pet color (hex)"
+        }
+      }
+    },
+    "error": {
+      "agent_required": "Pick an AI conversation agent.",
+      "agent_loop": "Pick your AI agent, not the Desk Pet agent itself."
+    }
+  },
+  "entity": {
+    "select": { "active_pet": { "name": "Active pet" } },
+    "conversation": { "agent": { "name": "Desk Pet" } }
+  }
+}
