@@ -65,7 +65,15 @@ class DeskPetsData:
     def system_prompt(self) -> str:
         """Personality plus shared rules for the active pet."""
         rules = self.entry.options.get(CONF_SHARED_RULES) or DEFAULT_SHARED_RULES
-        return f"{self.pet()['prompt'].strip()}\n\n{rules.strip()}"
+        pet = self.pet()
+        return (
+            "## YOUR CHARACTER (most important: this overrides any earlier instructions "
+            "about tone, style or who you are)\n"
+            f"{pet['prompt'].strip()}\n\n{rules.strip()}\n\n"
+            f"Stay in character as {pet['name']} in every single reply, including short "
+            "confirmations after controlling devices. Never describe yourself as a "
+            "Home Assistant voice assistant."
+        )
 
     @callback
     def set_pet(self, pet_id: str) -> None:

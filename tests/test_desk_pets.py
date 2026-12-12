@@ -55,7 +55,7 @@ async def test_flow_and_agent(hass: HomeAssistant):
 
     res = await conversation.async_converse(hass, "turn on the lamp", None, Context(), agent_id=agent)
     assert res.response.speech["plain"]["speech"] == "ok from fake"
-    assert "You are Capri" in CAPTURED["prompt"] and "Rules for every reply" in CAPTURED["prompt"]
+    assert "You are Capri" in CAPTURED["prompt"] and "YOUR CHARACTER" in CAPTURED["prompt"] and "Rules for every reply" in CAPTURED["prompt"]
 
     # switch pet
     await hass.services.async_call("select", "select_option", {"entity_id": "select.desk_pets_active_pet", "option": "Sprocket"}, blocking=True)
