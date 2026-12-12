@@ -10,7 +10,8 @@ Pick a pet, and your voice assistant talks like that pet while its face shows on
 | **Rocky** | Big glowing eyes | Cheerful little desk-pet rock who loves snacks and games |
 | **Capri** | Neon visor | Rogue AI construct with netrunner attitude |
 | **Sprocket** | LED matrix | Retro robot, precise and a bit dramatic about efficiency |
-| **Mochi** | Soft pink eyes | Calm, cozy blob, great at bedtime |
+| **Chives** | Warm ivory eyes | Impeccable English butler, calm and quietly brilliant |
+| **Mochi** | Squishy blob | Calm, cozy blob, great at bedtime |
 | **Custom** | Your choice | Write your own in the options |
 
 ## What it adds
@@ -49,7 +50,7 @@ Moods for `mood_entity`: idle, happy, excited, curious, sad, alarm, sleepy, bore
 Settings → Devices & services → Desk Pets → Configure:
 - change the AI agent
 - edit the **rules every pet follows** (short answers, no emoji, home control first, safety)
-- add a **custom pet**: name, personality, face (eyes / neon / pixel) and color
+- add a **custom pet**: name, personality, face (eyes / neon / pixel / blob) and color
 
 ## Notes
 Rocky's eyes face comes from the Rocky desk-pet app. All faces and personalities here are original.

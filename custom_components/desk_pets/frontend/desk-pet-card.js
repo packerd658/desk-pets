@@ -4,6 +4,7 @@
  *   eyes  — big glowing eyes with lids and a talking mouth (Rocky, Mochi)
  *   neon  — angular neon visor face (Capri)
  *   pixel — LED-matrix robot face (Sprocket)
+ *   blob  — soft squishy blob with blush (Mochi)
  *
  *   type: custom:desk-pet-card
  *   entity: assist_satellite.echo_show_8      # Show's Assist satellite
@@ -205,7 +206,99 @@ class PixelFace {
   }
 }
 
-const FACES = { eyes: EyesFace, neon: NeonFace, pixel: PixelFace };
+
+/* ------------------------------------------------------------------ BLOB */
+// Soft round blob: squishy body, dot eyes with shine, blush cheeks, small mouth.
+const BLOB_MOODS = {
+  idle:      { eye: 1,    squish: 0,    mouth: "smile", blush: 0.5, bounce: 1 },
+  happy:     { eye: 0,    squish: 0.06, mouth: "open",  blush: 0.9, bounce: 2.5 },
+  excited:   { eye: 0,    squish: 0.1,  mouth: "open",  blush: 1,   bounce: 4 },
+  curious:   { eye: 1.15, squish: 0,    mouth: "o",     blush: 0.4, bounce: 0.6, tilt: 6 },
+  listening: { eye: 1.25, squish: -0.03,mouth: "o",     blush: 0.6, bounce: 0.5 },
+  sleepy:    { eye: -1,   squish: 0.08, mouth: "flat",  blush: 0.3, bounce: 0.4 },
+  sad:       { eye: 0.85, squish: 0.05, mouth: "frown", blush: 0.2, bounce: 0.3 },
+  bored:     { eye: 0.7,  squish: 0.04, mouth: "flat",  blush: 0.3, bounce: 0.3 },
+  hungry:    { eye: 0.9,  squish: 0,    mouth: "o",     blush: 0.4, bounce: 0.6 },
+  alarm:     { eye: 1.35, squish: -0.06,mouth: "o",     blush: 0.1, bounce: 1, shake: 2 },
+};
+class BlobFace {
+  constructor(host) {
+    this.svg = el("svg", { viewBox: "0 0 400 240", class: "pf blobf" }, host);
+    const defs = el("defs", {}, this.svg);
+    const g = el("radialGradient", { id: "dpblob", cx: "40%", cy: "32%", r: "75%" }, defs);
+    this.stop1 = el("stop", { offset: "0%" }, g); this.stop2 = el("stop", { offset: "100%" }, g);
+    this.shadow = el("ellipse", { cx: 200, cy: 222, rx: 110, ry: 10, fill: "rgba(255,255,255,0.08)" }, this.svg);
+    this.root = el("g", {}, this.svg);
+    this.body = el("path", { fill: "url(#dpblob)" }, this.root);
+    this.shine = el("ellipse", { rx: 22, ry: 11, fill: "rgba(255,255,255,0.45)" }, this.root);
+    this.cheeks = [-1, 1].map(() => el("ellipse", { rx: 18, ry: 9, class: "cheek" }, this.root));
+    this.eyes = [-1, 1].map(() => ({ dot: el("ellipse", { class: "beye" }, this.root),
+      shine: el("circle", { r: 3.5, fill: "#fff" }, this.root),
+      shut: el("path", { class: "bline" }, this.root) }));
+    this.mouth = el("path", { class: "bline" }, this.root);
+    this.zzz = el("text", { x: 300, y: 50, class: "zzz", opacity: 0 }, this.svg);
+    this.zzz.textContent = "z z z";
+    this.cur = { eye: 1, squish: 0, blush: 0.5, bounce: 1 };
+    this.blinkAt = performance.now() + 2500; this.pokeAt = -1e9; this.look = 0; this.lookT = 0; this.nextLook = 0;
+  }
+  poke(nx) { this.pokeAt = performance.now(); this.lookT = nx * 12; this.nextLook = performance.now() + 2000; }
+  frame(now, t, mood, level, pet) {
+    const m = BLOB_MOODS[mood] || BLOB_MOODS.idle;
+    for (const k of ["squish", "blush", "bounce"]) this.cur[k] += (m[k] - this.cur[k]) * 0.12;
+    this.cur.eye += (m.eye - this.cur.eye) * 0.18;
+    const c = this.cur;
+    this.stop1.setAttribute("stop-color", pet.color); this.stop2.setAttribute("stop-color", pet.accent);
+    if (now > this.nextLook) { this.lookT = mood === "idle" ? (Math.random() * 2 - 1) * 10 : 0; this.nextLook = now + 1500 + Math.random() * 3000; }
+    this.look = lerp(this.look, this.lookT, 0.15);
+    const sp = (now - this.pokeAt) / 1000, poke = sp < 0.8 ? Math.sin((sp / 0.8) * Math.PI) * Math.exp(-sp * 2) : 0;
+    const breathe = Math.sin(t * 1.6) * 0.02;
+    const hop = Math.abs(Math.sin(t * 2.2)) * c.bounce * 2;
+    const sq = c.squish + poke * 0.18 + breathe;
+    const W = 130 * (1 + sq), H = 100 * (1 - sq), cx = 200, base = 214 - hop * (mood === "happy" || mood === "excited" ? 1 : 0.3);
+    const top = base - 2 * H;
+    // rounded blob with a flatter bottom
+    this.body.setAttribute("d",
+      `M${f1(cx - W)},${f1(base - 18)} C${f1(cx - W)},${f1(top + 30)} ${f1(cx - W * 0.55)},${f1(top)} ${f1(cx)},${f1(top)}` +
+      ` C${f1(cx + W * 0.55)},${f1(top)} ${f1(cx + W)},${f1(top + 30)} ${f1(cx + W)},${f1(base - 18)}` +
+      ` C${f1(cx + W)},${f1(base + 2)} ${f1(cx + W * 0.6)},${f1(base + 4)} ${f1(cx)},${f1(base + 4)}` +
+      ` C${f1(cx - W * 0.6)},${f1(base + 4)} ${f1(cx - W)},${f1(base + 2)} ${f1(cx - W)},${f1(base - 18)}Z`);
+    this.shadow.setAttribute("rx", f1(W * 0.85));
+    this.shine.setAttribute("cx", f1(cx - W * 0.45)); this.shine.setAttribute("cy", f1(top + H * 0.35));
+    this.root.setAttribute("transform", `rotate(${m.tilt || 0} 200 ${f1(base)}) translate(${m.shake ? f1(Math.sin(t * 50) * m.shake) : 0},0)`);
+    const ey = top + H * 0.95, ex = W * 0.36;
+    let blink = 1; const bt = now - this.blinkAt;
+    if (bt >= 0 && bt < 170) blink = 0; else if (bt >= 170) this.blinkAt = now + 2200 + Math.random() * 4000;
+    this.eyes.forEach((E, i) => {
+      const s = i ? 1 : -1, x = cx + s * ex + this.look, open = c.eye > 0.2 && blink;
+      const r = 10 * Math.max(0.5, c.eye);
+      E.dot.setAttribute("cx", f1(x)); E.dot.setAttribute("cy", f1(ey)); E.dot.setAttribute("rx", f1(r)); E.dot.setAttribute("ry", f1(r * 1.2));
+      E.dot.setAttribute("opacity", open ? 1 : 0); E.shine.setAttribute("opacity", open ? 1 : 0);
+      E.shine.setAttribute("cx", f1(x - r * 0.35)); E.shine.setAttribute("cy", f1(ey - r * 0.45));
+      // closed eyes: happy arcs (^ ^) or sleepy lines
+      const arc = mood === "sleepy" || mood === "bored" ? `M${f1(x - 11)},${f1(ey + 2)} Q${f1(x)},${f1(ey + 8)} ${f1(x + 11)},${f1(ey + 2)}`
+        : `M${f1(x - 11)},${f1(ey + 4)} Q${f1(x)},${f1(ey - 9)} ${f1(x + 11)},${f1(ey + 4)}`;
+      E.shut.setAttribute("d", arc); E.shut.setAttribute("opacity", open ? 0 : 1);
+    });
+    this.cheeks.forEach((ch, i) => { const s = i ? 1 : -1;
+      ch.setAttribute("cx", f1(cx + s * (ex + 26) + this.look)); ch.setAttribute("cy", f1(ey + 24));
+      ch.setAttribute("opacity", (0.15 + c.blush * 0.55).toFixed(2)); });
+    const my = ey + 30, mx = cx + this.look;
+    let d, talk = level * 10;
+    switch (m.mouth) {
+      case "open": d = `M${f1(mx - 13)},${f1(my)} Q${f1(mx)},${f1(my + 16 + talk)} ${f1(mx + 13)},${f1(my)} Z`; break;
+      case "o":    d = `M${f1(mx)},${f1(my - 5)} a5,${f1(6 + talk / 2)} 0 1,0 0.1,0 Z`; break;
+      case "flat": d = `M${f1(mx - 8)},${f1(my + 3)} L${f1(mx + 8)},${f1(my + 3)}`; break;
+      case "frown":d = `M${f1(mx - 10)},${f1(my + 6)} Q${f1(mx)},${f1(my - 3)} ${f1(mx + 10)},${f1(my + 6)}`; break;
+      default:     d = talk > 1 ? `M${f1(mx - 10)},${f1(my)} Q${f1(mx)},${f1(my + 8 + talk)} ${f1(mx + 10)},${f1(my)} Z`
+                                : `M${f1(mx - 10)},${f1(my)} Q${f1(mx)},${f1(my + 9)} ${f1(mx + 10)},${f1(my)}`;
+    }
+    this.mouth.setAttribute("d", d);
+    this.mouth.setAttribute("fill", d.endsWith("Z") ? "#3a1f2a" : "none");
+    this.zzz.setAttribute("opacity", mood === "sleepy" ? (0.4 + 0.4 * Math.sin(t)).toFixed(2) : 0);
+  }
+}
+
+const FACES = { eyes: EyesFace, neon: NeonFace, pixel: PixelFace, blob: BlobFace };
 
 const CSS = `
   :host{display:block}
@@ -219,6 +312,8 @@ const CSS = `
   .eyesf .glint{fill:#1a1a1a} .eyesf .lid{fill:#000}
   .eyesf .eye{filter:drop-shadow(0 0 6px rgba(255,255,255,.35))}
   .eyesf .zzz{fill:#8a93a8;font:italic 22px system-ui,sans-serif;letter-spacing:4px}
+  .blobf .beye{fill:#2a1a22} .blobf .bline{stroke:#2a1a22;stroke-width:4;stroke-linecap:round;fill:none}
+  .blobf .cheek{fill:#ff6f9f} .blobf .zzz{fill:#b9a3b0;font:italic 22px system-ui,sans-serif;letter-spacing:4px}
   .neonf{--c:#0ff;--a:#f0f;font-family:monospace}
   .neonf .stroke{fill:none;stroke:var(--c);stroke-width:3;filter:url(#dpglow)}
   .neonf .acc{fill:none;stroke:var(--a);stroke-width:2;filter:url(#dpglow)}

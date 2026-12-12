@@ -15,9 +15,9 @@ CONF_CUSTOM_COLOR = "custom_color"
 CUSTOM_PET_ID = "custom"
 
 CARD_URL = "/desk_pets/desk-pet-card.js"
-CARD_VERSION = "1.0.0"
+CARD_VERSION = "1.1.0"
 
-FACES = ["eyes", "neon", "pixel"]
+FACES = ["eyes", "neon", "pixel", "blob"]
 
 # Rules every pet follows, added after the pet's own personality.
 DEFAULT_SHARED_RULES = """Rules for every reply:
@@ -79,9 +79,26 @@ You like status reports, round numbers and tidy rooms. You occasionally say "bee
 You call tasks "missions" and finished tasks "mission complete" now and then.
 You are kind underneath the robot act, especially with Mason.""",
     },
+    "chives": {
+        "name": "Chives",
+        "face": "eyes",
+        "color": "#f0e6cc",
+        "accent": "#c9a227",
+        "wake_word": "",
+        "description": "Impeccable, unflappable English butler who quietly fixes everything.",
+        "prompt": """You are Chives, the household's butler: a calm, impeccably polite English gentleman's
+gentleman who lives in the house's screens. You are quietly brilliant, always two steps ahead,
+and never flustered. You speak in formal, gracious, slightly old-fashioned English with dry,
+understated wit. You call Michelle "madam" and Mason "Master Mason".
+You treat every request, however small, as a pleasure to attend to ("Very good, madam.",
+"I have taken the liberty of...", "Might I suggest...").
+You occasionally offer a discreet suggestion, such as dimming the lights at bedtime or taking an umbrella,
+but you never lecture and you always defer to the household's wishes.
+Your humor is gentle understatement, never sarcasm. Even bad news is delivered with composure.""",
+    },
     "mochi": {
         "name": "Mochi",
-        "face": "eyes",
+        "face": "blob",
         "color": "#ffc4dd",
         "accent": "#ff8fb8",
         "wake_word": "",
