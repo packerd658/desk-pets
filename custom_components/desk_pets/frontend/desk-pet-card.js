@@ -376,7 +376,15 @@ class DeskPetCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     const c = this._config;
-    const petSt = hass.states[c.pet_entity];
+    let petSt = hass.states[c.pet_entity];
+    if (!petSt) {
+      // Find the Desk Pets picker whatever its entity ID is.
+      if (!this._autoPet || !hass.states[this._autoPet]) {
+        this._autoPet = Object.keys(hass.states).find((id) => id.startsWith("select.") &&
+          hass.states[id].attributes && hass.states[id].attributes.pets && hass.states[id].attributes.face);
+      }
+      petSt = this._autoPet ? hass.states[this._autoPet] : undefined;
+    }
     const a = petSt ? petSt.attributes : {};
     const pet = { name: petSt ? petSt.state : "Rocky", face: a.face || "eyes",
       color: a.color || "#ffffff", accent: a.accent || "#f2b25c", pets: a.pets };
@@ -408,7 +416,7 @@ class DeskPetCard extends HTMLElement {
     if (this._config.tap_to_switch && this._hass && this._pet.pets) {
       const names = Object.values(this._pet.pets).map((p) => p.name);
       const next = names[(names.indexOf(this._pet.name) + 1) % names.length];
-      this._hass.callService("select", "select_option", { entity_id: this._config.pet_entity, option: next });
+      this._hass.callService("select", "select_option", { entity_id: this._hass.states[this._config.pet_entity] ? this._config.pet_entity : this._autoPet, option: next });
     }
   }
 

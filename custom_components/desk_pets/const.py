@@ -15,7 +15,7 @@ CONF_CUSTOM_COLOR = "custom_color"
 CUSTOM_PET_ID = "custom"
 
 CARD_URL = "/desk_pets/desk-pet-card.js"
-CARD_VERSION = "1.1.0"
+CARD_VERSION = "1.1.1"
 
 FACES = ["eyes", "neon", "pixel", "blob"]
 
