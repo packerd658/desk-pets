@@ -344,7 +344,6 @@ const CSS = `
 
 class DeskPetCard extends HTMLElement {
   setConfig(config) {
-    if (!config.entity) throw new Error("Set 'entity' to the Assist satellite (e.g. assist_satellite.echo_show_8)");
     this._config = { pet_entity: "select.desk_pets_active_pet", show_name: true, full_height: false, ...config };
     if (!this.shadowRoot) this._build();
     this._applyHeight();
@@ -398,7 +397,8 @@ class DeskPetCard extends HTMLElement {
       this._face = new (FACES[pet.face] || EyesFace)(this._stage);
       this._faceType = pet.face;
     }
-    const sat = hass.states[c.entity] ? hass.states[c.entity].state : "unavailable";
+    // No satellite set, or it doesn't exist yet: just show the idle face.
+    const sat = c.entity && hass.states[c.entity] ? hass.states[c.entity].state : "idle";
     let mood = SAT_MOOD[sat];
     if (!mood) {
       const m = c.mood_entity && hass.states[c.mood_entity] ? hass.states[c.mood_entity].state : null;
